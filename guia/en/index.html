@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the board blind — the robot that skateboards without a camera</title>
+<meta name="description" content="A humanoid robot rides a skateboard without a camera: it feels the board through its joints. See how it works and try it yourself in the free simulator.">
+<meta property="og:title" content="Find the board blind">
+<meta property="og:description" content="The robot skateboards without a camera. See how it works and try it yourself. Free at inema.club.">
+<meta property="og:image" content="https://inematds.github.io/ache-o-skate-sem-ver/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/ache-o-skate-sem-ver/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/ache-o-skate-sem-ver/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/ache-o-skate-sem-ver/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  /* mapa "O que gasta IA" (#custos, D40): no celular cada etapa vira um bloco, para a variável aparecer sem arrastar */
+  #custos .tres-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0}
+  #custos code{overflow-wrap:anywhere}#custos table{width:100%;border-collapse:collapse}
+  @media(max-width:820px){#custos .tres-c{grid-template-columns:1fr}}
+  @media(max-width:540px){#custos table{min-width:0;display:block}#custos tbody,#custos thead{display:block}#custos tr:first-child{display:none}
+    #custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}#custos td{display:block;padding:1px 0;border:0}#custos td:first-child{font-family:Sora;font-weight:800}}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+.poses{position:relative;aspect-ratio:640/560;border-radius:10px;overflow:hidden;background:#0b0f1c}
+.poses .pose{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.poses .pose.on{opacity:1}
+.falas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-weight:600}
+.scan .falas li[data-at]{opacity:.6}.scan .falas li[data-at].on{opacity:1}
+.manchete .l:last-child{color:var(--amb)}
+.falas li{padding:7px 10px;border-left:3px solid #FACC15}
+.q-img{margin-bottom:14px}.q-img img{aspect-ratio:3/2;object-position:50% 70%}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🛹 Find the board blind</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections"><a href="#jeitos">3 answers</a><a href="#importantes">Key questions</a><a href="#comecar">In practice</a><a href="#prova">Measured</a></nav>
+  <span class="lang" aria-label="Language"><a href="../">PT</a><a class="on" aria-current="true" href="./">EN</a><a href="../es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Find the board blind</span> <span class="esp">A simulator of the robot that skateboards without a camera</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">The robot skateboards.</span> <span class="l">It uses no camera.</span> <span class="l">Try to find the board.</span></span>
+</h1>
+<p class="lead">A humanoid robot does skateboard tricks without seeing the board. It senses where the board is through its own joints. In the simulator, the room is dark and you do the same: you step, read the robot's knee, and figure out where the skateboard ends.</p>
+</div>
+<figure class="f2"><img alt="Find the board blind banner: a blindfolded robot touches a skateboard with the tip of its foot in the dark" height="788" src="../assets/banner-en.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="../../kit/?lang=en">Open the simulator</a>
+<a class="btn ghost" href="#passos">See how it works</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free. Opens in your browser, on your phone or computer.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Nothing to install and no coding skills needed.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Based on a December 2026 study by DFKI and TU Darmstadt, in Germany.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Blindfolded man feels around for the tip of a skateboard" height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">What this kit is for</p>
+<p class="frase"><strong>You learn how a robot feels a skateboard with no camera and no touch sensor, and you try to do the same.</strong> This free kit comes with three things:</p>
+<ul class="tres-j">
+<li>the challenge in the dark: you step down, read the robot's knee, and mark where the tip of the skateboard is;</li>
+<li>the program that solves it on its own, using only what the joints measured;</li>
+<li>a check of what the research showed and what the short video leaves out.</li>
+</ul>
+<p class="mut">The simulator is a simplified model, with sample measurements. The research is not ours: the source is listed in each part.</p>
+<h2 style="margin-top:44px">What feeling through the joints means</h2>
+<p class="sub">Each of the robot's joints, like the knee, has a gauge that tells what angle it is at. The robot tells its foot to go down. If the foot hits something first, the knee stops more bent than it was told to. That difference shows that something is there, and how high it is.</p>
+<p class="analogia"><b>Like in everyday life:</b> walking down stairs in the dark. You expect one more step, your foot meets the floor sooner, and your knee notices right away.</p>
+</div></div></section>
+
+
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Who it is for</p>
+<h2>It's for you if…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Gray-haired man on a porch holding his phone, looking surprised" class="quem-img" height="507" loading="lazy" src="../assets/quem-curioso.jpg" width="760"/>
+<h3>You saw the video of the robot on a skateboard</h3>
+<p>You want to know how it does that without a camera, and whether it really does everything people say.</p>
+<p class="usa">Uses: the simulator and the questions</p></article>
+<article class="pub"><img alt="Teacher on a school court with a skateboard under her arm" class="quem-img" height="507" loading="lazy" src="../assets/quem-professora.jpg" width="760"/>
+<h3>You teach science or technology</h3>
+<p>You want a short challenge the class can solve in groups, one that shows what a sensor is.</p>
+<p class="usa">Uses: the challenge in the dark</p></article>
+<article class="pub"><img alt="Young man in a home workshop with a robot leg in the background" class="quem-img" height="507" loading="lazy" src="../assets/quem-maker.jpg" width="760"/>
+<h3>You like building things</h3>
+<p>You're thinking about robots with legs and want to see, in open source code, how a joint's angle turns into information.</p>
+<p class="usa">Uses: the kit's code</p></article>
+</div>
+</div></section>
+
+
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Banner with the six topics: no camera, the foot touches, the joint stops early, floor or skateboard, close in on the tip, turn on the light" height="788" loading="lazy" src="../assets/banner-grade-en.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">How it works</p>
+<h2>From the dark to the tip of the skateboard, in 4 steps</h2>
+<p class="sub">It's a game that takes a few minutes. The program usually needs 7 or 8 steps.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>You choose where to step</h3></header>
+<div class="quem"><span class="tag">You</span><p>Tap the floor of the dark room, and the blindfolded robot steps there.</p></div>
+<p class="porque"><span>Why</span> The skateboard is somewhere, but nobody says where. Not even the robot knows.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>The foot goes down until it hits</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>It tells the foot to go a little below the floor. The floor or the skateboard always stops the foot first.</p></div>
+<p class="porque"><span>Why</span> If the foot weren't told to go lower, there would be no difference to measure.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>The knee gives the answer</h3></header>
+<div class="quem"><span class="tag prog">The program</span><p>It compares the angle it asked for with the angle where the joint stopped, and works out how high the foot is.</p></div>
+<p class="porque"><span>Why</span> The more bent the knee is when it stops, the taller the thing under the foot.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>You close in on the tip and mark it</h3></header>
+<div class="quem"><span class="tag">You</span><p>Move to the right. Step between the last spot with skateboard and the first spot with floor, until you find the right tip. Then tap "The tip is here".</p></div>
+<p class="porque"><span>Why</span> The light comes on and shows how many centimeters off you were.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">The foot's 3 answers</p>
+<h2>What the knee tells you with each step</h2>
+<p class="sub">The images come straight from the simulator. The dashed outline shows how far down the foot was told to go.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan" data-cena="4" data-ms="1100"><div class="ctl"><span>Answer 1</span><button data-btn="" type="button">Pause</button></div>
+<div class="poses"><img class="pose" data-at="0" alt="Blindfolded robot with its foot in the air" src="../assets/s-chao-0-en.jpg" width="640" height="560"/><img class="pose" data-at="1" alt="The foot touches the floor and the knee shows a 6.8-degree difference" src="../assets/s-chao-1-en.jpg" width="640" height="560"/></div>
+<ul class="falas"><li data-at="1">The foot goes down</li><li data-at="2">Hits the floor: a difference of about 7°</li></ul></div>
+<div class="jl-txt">
+<p class="num">Answer 1</p>
+<h3>It's the floor</h3>
+<p class="bom">The knee stopped almost where it was told to.</p>
+<p>The difference is small, about 7 degrees. The calculated height comes out to zero. There's no skateboard there, and that helps too: now you know where not to look.</p>
+<p class="analogia"><b>Like in everyday life:</b> resting your hand on a table you already expected to find. No surprise.</p>
+<ul class="chips"><li>knee: a difference of about 7°</li><li>height: 0 cm</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="4" data-ms="1100"><div class="ctl"><span>Answer 2</span><button data-btn="" type="button">Pause</button></div>
+<div class="poses"><img class="pose" data-at="0" alt="Blindfolded robot with its foot in the air, before finding the skateboard" src="../assets/s-shape-0-en.jpg" width="640" height="560"/><img class="pose" data-at="1" alt="The foot stops above the floor and the knee shows a 36-degree difference" src="../assets/s-shape-1-en.jpg" width="640" height="560"/></div>
+<ul class="falas"><li data-at="1">The foot goes down</li><li data-at="2">Stops early: a difference of about 36°</li></ul></div>
+<div class="jl-txt">
+<p class="num">Answer 2</p>
+<h3>It's the skateboard</h3>
+<p class="bom">The knee stopped much more bent.</p>
+<p>The foot found the deck, the board of the skateboard, 11 centimeters off the floor. The difference jumps to about 36 degrees. Now you still need to find out which way the skateboard ends.</p>
+<p class="analogia"><b>Like in everyday life:</b> feeling for the nightstand in the middle of the night until your hand finds the top.</p>
+<ul class="chips"><li>knee: a difference of about 36°</li><li>height: 11 cm</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan" data-cena="4" data-ms="1100"><div class="ctl"><span>Answer 3</span><button data-btn="" type="button">Pause</button></div>
+<div class="poses"><img class="pose" data-at="0" alt="Blindfolded robot with its foot in the air, near the tip of the skateboard" src="../assets/s-ponta-0-en.jpg" width="640" height="560"/><img class="pose" data-at="1" alt="The foot stops on the raised tip and the knee shows a 47.5-degree difference" src="../assets/s-ponta-1-en.jpg" width="640" height="560"/></div>
+<ul class="falas"><li data-at="1">The foot goes down</li><li data-at="2">Stops even earlier: about 47°</li></ul></div>
+<div class="jl-txt">
+<p class="num">Answer 3</p>
+<h3>It's the raised tip</h3>
+<p class="bom">The knee stopped even more bent.</p>
+<p>The tips of the skateboard curve upward. The foot stops about 16 centimeters off the floor, with a difference of about 47 degrees. If it's the right tip, you're almost there: the skateboard ends right next to it.</p>
+<p class="analogia"><b>Like in everyday life:</b> finding the edge of the bed in the dark by the curve of the mattress.</p>
+<ul class="chips"><li>knee: a difference of about 47°</li><li>height: about 16 cm</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th></th><th>Floor</th><th>Skateboard</th><th>Tip</th></tr></thead>
+<tbody>
+<tr><th>Difference at the knee</th><td>about 7°</td><td>about 36°</td><td>up to about 47°</td></tr>
+<tr><th>Calculated height</th><td>0 cm</td><td>11 cm</td><td>13 to 16 cm</td></tr>
+<tr><th>What to do next</th><td>step closer to the last spot where you found the skateboard</td><td>move to the right</td><td>take short steps to the right</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fonte mut">Numbers from the simulator, using its sample measurements. They are not from the research robot.</p>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Key questions</p>
+<h2>Two questions the short video doesn't answer</h2>
+<div class="questao">
+<h3 class="q-tit"><span class="n">1</span>Does the real robot do this same math?</h3>
+<p class="sub">No. The clue is the same: the gap between what was commanded and what the joint did. The way it uses that clue is different.</p>
+<div class="duas">
+<div class="bloco">
+<figure class="q-img"><img alt="Simulator with the light off and the footstep marks" loading="lazy" src="../assets/s-escuro-en.jpg" width="640" height="560"/></figure>
+<h3>In the simulator</h3>
+<p>A written formula turns the angle into height, and a simple rule picks where to step. The robot is a drawing, with one foot that touches down and no balance to keep.</p>
+</div>
+<div class="bloco">
+<figure class="q-img"><img alt="Illustration: humanoid robot on a skateboard, attached to a safety cable" loading="lazy" src="../assets/q-cabo.jpg" width="760" height="507"/></figure>
+<h3>In the research</h3>
+<p>A G1 robot, a model made by Unitree, trained in simulation, one trick at a time, imitating hand-animated movements. It uses its joint angles, a motion sensor, and its own previous actions, and it responds 50 times per second.</p>
+<p class="mut">Illustrative image made with AI. The real videos are on the <a href="https://aditya.bhatts.org/TheBlindSkateboarder/" target="_blank" rel="noopener">project page</a> (in English).</p>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> the written recipe and the cook's hand. Both get the dough just right, but someone who has made it a thousand times no longer measures.</p>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span class="n">2</span>So can it already do everything a skateboarder does?</h3>
+<p class="sub">Not yet. It's a big achievement, and it has limits that the authors themselves point out.</p>
+<div class="duas">
+<div class="bloco">
+<h3>What was shown</h3>
+<ul class="lista sim">
+<li><div><strong>Eight skills on the real robot.</strong><span>They include getting on, pushing, getting off, and the ollie, which is jumping with the skateboard.</span></div></li>
+<li><div><strong>Balancing for 3 minutes and 4 seconds.</strong><span>Standing still on the back wheels, with a brief touch of the front wheel at 21 seconds.</span></div></li>
+<li><div><strong>On the street with no safety cable.</strong><span>It steps off the board when it predicts it's about to fall.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the short video doesn't tell you</h3>
+<ul class="lista">
+<li><div><strong>It didn't land the kickflip.</strong><span>That's the trick where the skateboard spins in the air. Both feet came back to the board, but the robot lost its balance.</span></div></li>
+<li><div><strong>The success rates come from simulation.</strong><span>Getting on 75%, balancing 89%, ollie 91%, and shove-it, the board spin, 73%. The numbers for the real robot will come later.</span></div></li>
+<li><div><strong>It's a preliminary report.</strong><span>The authors say the work is still in progress.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> the highlight clip of the goal shows the goal. How many shots went wide, only those who watched the whole game know.</p>
+</div>
+</div></section>
+
+<!-- SEM-IA: o simulador é HTML e JavaScript puro; não chama IA nem API. -->
+
+<section id="quanto-custa"><div class="wrap">
+<p class="kicker">How much it costs</p>
+<h2>The simulator is free, and there's no charge for using it</h2>
+<p class="sub">You only need a browser and an internet connection to open the page. The simulator doesn't use AI or any paid service. If you want the AI to explain or change the code, it works through the subscription you already have with Claude Code or Codex. This is optional.</p>
+</div></section>
+
+
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Before you open it</p>
+<h2>What you need, and what the kit doesn't promise</h2>
+<div class="duas">
+<div class="bloco">
+<h3>You need</h3>
+<ul class="lista sim">
+<li><div><strong>A browser.</strong><span>On your phone or your computer. Tested on Chromium on December 24, 2026.</span></div></li>
+<li><div><strong>Five minutes.</strong><span>Two to understand the knee and the rest to find the tip.</span></div></li>
+<li><div><strong>Nothing else.</strong><span>No account, nothing to install, and nothing to pay.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>The kit doesn't promise</h3>
+<ul class="lista">
+<li><div><strong>To repeat the research.</strong><span>It shows the idea with one foot and a board that stays still.</span></div></li>
+<li><div><strong>To make a robot skateboard.</strong><span>There's no balance, no speed, and no tricks.</span></div></li>
+<li><div><strong>Measurements from a real robot.</strong><span>The leg and the sensor error are just examples.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+
+
+<section id="kit"><div class="wrap">
+<p class="kicker">What's in the kit</p>
+<h2>Everything you get, in one list</h2>
+<p class="sub">This kit helps you understand how a robot feels a skateboard without a camera, and lets you try to do the same. To do that, you get everything in the list below. It's free and opens in your browser.</p>
+<div class="duas">
+<div class="bloco"><h3>The simulator</h3><ul class="lista sim">
+<li><div><strong>Challenge in the dark</strong><span>you step, read the knee, and mark where the skateboard ends; the light comes on and shows how far off you were, in centimeters.</span></div></li>
+<li><div><strong>A program that finds it on its own</strong><span>it solves the same skateboard using only the joint measurements, so you can compare the number of steps.</span></div></li>
+<li><div><strong>Long board</strong><span>a board 1 meter longer, to see if your way of searching still works.</span></div></li>
+<li><div><strong>Turn on the light</strong><span>lights up the room whenever you want to check or explain it to someone.</span></div></li>
+</ul></div>
+<div class="bloco"><h3>And what comes with it</h3><ul class="lista sim">
+<li><div><strong>Three languages</strong><span>the simulator opens in Portuguese, English, and Spanish.</span></div></li>
+<li><div><strong>A ready-made prompt for your AI</strong><span>it asks Claude Code or Codex to explain the code and download the kit once you say yes.</span></div></li>
+<li><div><strong>Playbook for building from scratch</strong><span>it shows how to rebuild the simulator starting from an empty folder, with prompts for the AI.</span></div></li>
+<li><div><strong>10 automatic tests</strong><span>they check the leg math and whether the program finds the end on 2,000 randomly picked skateboards.</span></div></li>
+</ul></div>
+</div>
+</div></section>
+
+
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">In practice</p>
+<h2>Try it blind. Then ask the AI to explain.</h2>
+<ol class="tres">
+<li><p><a href="../../kit/?lang=en">Open the simulator</a> and tap three spots on the floor. Watch the knee number at each one.</p></li>
+<li><p>Close in on the right end and tap "The tip is here". Write down how many steps it took, then tap "Watch the program find it" to compare.</p></li>
+<li><p>Want to go deeper? Paste the prompt below into Claude Code or Codex. They are AIs that read and run projects on your computer.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>The text is for the AI. You only need to copy it.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+</div>
+<pre id="pedidoTxt">Read the repository https://github.com/inematds/ache-o-skate-sem-ver (the README and the file kit/sentir.js). Explain to me in plain language how the difference between the requested angle and the measured angle at the knee shows where the skateboard is, and what this model simplifies compared to the robot in the research. Do not install or change anything until I say yes. Once I say yes: download the kit into a folder of mine, run the tests, and show me that they passed. Then suggest a small change for me to try, such as a sensor with more error, and show me whether the program still finds the end.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Want to see the research simulation?</h3><p class="mut">The <a href="https://aditya.bhatts.org/TheBlindSkateboarder/#play" target="_blank" rel="noopener">project page</a> has a simulation of the G1 robot that runs in your browser (in English, 53 MB). You pick the trick.</p></div>
+<div class="bloco"><h3>Where do I download it?</h3><p class="mut">There is no installer. The repository, which is the project's folder on the internet, is at <a href="https://github.com/inematds/ache-o-skate-sem-ver" target="_blank" rel="noopener">github.com/inematds/ache-o-skate-sem-ver</a>.</p></div>
+<div class="bloco"><h3>Are you technical?</h3><p class="mut">The commands and files are in the <a href="https://github.com/inematds/ache-o-skate-sem-ver/blob/main/README.en.md" target="_blank" rel="noopener">README</a>. To build it from scratch, see the <a href="https://github.com/inematds/ache-o-skate-sem-ver/blob/main/PLAYBOOK.en.md" target="_blank" rel="noopener">playbook</a>.</p></div>
+</div>
+</div></div></section>
+
+<section id="video" data-gv-secao hidden><div class="wrap">
+<p class="kicker">Videos</p>
+<h2>See the project on video</h2>
+
+
+
+<!-- VIDEOS:INICIO (gerado por guia-videos; não editar à mão) -->
+
+
+<!-- VIDEOS:FIM -->
+</div></section>
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Measured</p>
+<h2>What comes from our test and what comes from the research</h2>
+<div class="numeros">
+<div class="numero"><b>2,000</b><span>skateboards picked at random in the kit test on December 24, 2026, half of them long ones. The program found the tip on every one.</span></div>
+<div class="numero"><b>1.2 cm</b><span>was the program's worst error across those 2,000 skateboards, with an average of 7 to 8 steps.</span></div>
+<div class="numero"><b>91%</b><span>success rate on the ollie, in the research. This number comes from a simulation, with 100 different starting positions.</span></div>
+<div class="numero"><b>184 s</b><span>of balancing on the back wheels, in the research. This one is from the real robot, with a brief touch of the front wheel.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">Research sources: <a href="https://arxiv.org/abs/2612.11084" target="_blank" rel="noopener">The Blind Skateboarder paper</a>, from December 7, 2026, and the <a href="https://aditya.bhatts.org/TheBlindSkateboarder/" target="_blank" rel="noopener">project page</a> (both in English). Tests: the kit's tests folder.</p>
+</div></section>
+
+
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Questions</p>
+<h2>Questions before you start</h2>
+<div class="faq">
+<details><summary>Do I need to know how to code?</summary><p>No. The simulator opens in your browser and works with taps on the screen.</p></details>
+<details><summary>Does the robot really use no sensors at all?</summary><p>It does use some. It has no camera, no touch sensor, and no force sensor. It uses the angle gauges in its joints and a motion sensor that helps it keep its balance.</p></details>
+<details><summary>Did it learn on its own, out in the real world?</summary><p>No. It trained in a computer simulation, with a separate version for each move. Then it went to the real robot.</p></details>
+<details><summary>Did INEMA take part in the research?</summary><p>No. The research is by Aditya Bhatt and colleagues from DFKI, TU Darmstadt, and Tongji University. Our work is this guide and the simulator.</p></details>
+<details><summary>Can I use it in class?</summary><p>Yes. One idea: each group tries to find the tip in the fewest steps, and then everyone compares their results with the program.</p></details>
+</div>
+</div></div></section>
+
+
+
+<section class="fecho"><div class="wrap">
+<h2>How many steps does it take you to find the tip of the skateboard?</h2>
+<p>The Find the board blind simulator is free at inema.club, right in your browser.</p>
+<div class="cta"><a class="btn" href="../../kit/?lang=en">Open the simulator</a></div>
+<p class="tresv"><a href="https://github.com/inematds/ache-o-skate-sem-ver/blob/main/PLAYBOOK.en.md" target="_blank" rel="noopener">Build it from scratch (playbook)</a> <span>·</span> <a href="https://github.com/inematds/ache-o-skate-sem-ver" target="_blank" rel="noopener">The kit on GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>Find the board blind · an INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/ache-o-skate-sem-ver" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Light theme", "temaEscuro": "Dark theme", "copiado": "Copied", "avisoCopiado": "Prompt copied.", "selecione": "Select the text and copy", "pausar": "Pause", "repetir": "Replay"};
+(function(){
+  var K='ache-o-skate-sem-ver-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>
