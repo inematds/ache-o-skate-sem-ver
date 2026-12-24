@@ -1,0 +1,25 @@
+{
+ "versao": 1,
+ "videos": [
+  {
+   "id": "_e-icy6rU2k",
+   "titulo": "Este robô anda de skate sem câmera. Como? #shorts",
+   "data": "2026-12-24",
+   "canal": "",
+   "tipo": "short",
+   "formato": "9:16",
+   "idioma": "pt",
+   "fonte": "manual"
+  },
+  {
+   "id": "PmJK7efuT98",
+   "titulo": "Este robô anda de skate sem câmera: como ele sabe onde está a prancha?",
+   "data": "2026-12-24",
+   "canal": "",
+   "tipo": "explicativo",
+   "formato": "16:9",
+   "idioma": "pt",
+   "fonte": "manual"
+  }
+ ]
+}
