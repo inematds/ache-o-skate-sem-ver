@@ -10,6 +10,10 @@ Un robot humanoide anda en patineta sin usar cámara: siente la tabla con sus pr
 
 📖 **Guía de uso:** https://inematds.github.io/ache-o-skate-sem-ver/guia/es/ · 🕹️ **Simulador:** https://inematds.github.io/ache-o-skate-sem-ver/kit/?lang=es · 🛠️ **Construir desde cero:** [PLAYBOOK.es.md](PLAYBOOK.es.md)
 
+🎬 [Video explicativo (1 min 59 s, en portugués): Este robot anda en skate sin cámara: ¿cómo sabe dónde está la tabla?](https://www.youtube.com/watch?v=PmJK7efuT98)
+
+🎬 [Short (35 s, en portugués): Este robot anda en skate sin cámara. ¿Cómo?](https://www.youtube.com/watch?v=_e-icy6rU2k)
+
 **Instrucción para pegar en tu IA (Claude Code o Codex):**
 
 ```text

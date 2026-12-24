@@ -10,6 +10,10 @@ Um robô humanoide anda de skate sem usar câmera: ele sente a prancha pelas pr�
 
 📖 **Guia de uso:** https://inematds.github.io/ache-o-skate-sem-ver/guia/ · 🕹️ **Simulador:** https://inematds.github.io/ache-o-skate-sem-ver/kit/ · 🛠️ **Construir do zero:** [PLAYBOOK.md](PLAYBOOK.md)
 
+🎬 [Vídeo explicativo (1 min 59 s): Este robô anda de skate sem câmera: como ele sabe onde está a prancha?](https://www.youtube.com/watch?v=PmJK7efuT98)
+
+🎬 [Short (35 s): Este robô anda de skate sem câmera. Como?](https://www.youtube.com/watch?v=_e-icy6rU2k)
+
 **Pedido para colar na sua IA (Claude Code ou Codex):**
 
 ```text

@@ -10,6 +10,10 @@ A humanoid robot rides a skateboard without using a camera: it feels the board t
 
 📖 **User guide:** https://inematds.github.io/ache-o-skate-sem-ver/guia/en/ · 🕹️ **Simulator:** https://inematds.github.io/ache-o-skate-sem-ver/kit/?lang=en · 🛠️ **Build it from scratch:** [PLAYBOOK.en.md](PLAYBOOK.en.md)
 
+🎬 [Explainer video (1 min 59 s, in Portuguese): This robot skateboards with no camera: how does it know where the board is?](https://www.youtube.com/watch?v=PmJK7efuT98)
+
+🎬 [Short (35 s, in Portuguese): This robot skateboards with no camera. How?](https://www.youtube.com/watch?v=_e-icy6rU2k)
+
 **Prompt to paste into your AI (Claude Code or Codex):**
 
 ```text
